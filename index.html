@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale-1.0">
+    <title>O Jogo do Poder: A Revanche de João Campos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --laranja-jamildo: #f83d03;
+            --azul-marinho-jamildo: #024796;
+            --psb-red: #ef4444; /* Cor para o grupo de João Campos */
+            --psd-blue: #3b82f6; /* Cor para o grupo de Raquel Lyra */
+            --bg-color: #f0f4f8;
+            --machine-glass: rgba(255, 255, 255, 0.3);
+            --machine-frame: #d1d5db;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            overflow: hidden;
+            height: 100vh;
+        }
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            height: 90%;
+            max-height: 600px;
+            background: linear-gradient(to top, #ef4444, #f87171);
+            border-radius: 20px;
+            border: 10px solid var(--machine-frame);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3), 0 10px 30px rgba(0,0,0,0.4);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .header-panel {
+            background-color: var(--azul-marinho-jamildo);
+            padding: 10px;
+            border-bottom: 10px solid var(--machine-frame);
+            text-align: center;
+        }
+        .game-area {
+            flex-grow: 1;
+            position: relative;
+            background: linear-gradient(to top, rgba(0,0,0,0.2), transparent 50%);
+            overflow: hidden;
+        }
+        .glass-reflection {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to top right, transparent, var(--machine-glass) 40%, transparent);
+            pointer-events: none;
+        }
+        .mayor-pile {
+            position: absolute;
+            bottom: 0;
+            width: 50%;
+            height: 100%;
+        }
+        .mayor-pile.psb { left: 0; }
+        .mayor-pile.psd { right: 0; }
+
+        .mayor-token {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 10px;
+            box-shadow: inset 0 -3px 5px rgba(0,0,0,0.4);
+            transition: all 0.5s ease, background-color 0.8s ease;
+        }
+        .bg-psb { background-color: var(--psb-red); border: 2px solid #f87171; }
+        .bg-psd { background-color: var(--psd-blue); border: 2px solid #60a5fa; }
+                
+        .player-avatar {
+            position: absolute;
+            bottom: 10px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            object-fit: cover;
+            z-index: 10;
+        }
+        #joao-campos-img { left: 15%; }
+        #raquel-lyra-img { right: 15%; }
+                
+        .score-display {
+            position: absolute;
+            top: 10px;
+            background: rgba(0,0,0,0.4);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+        #psb-score { left: 10%; }
+        #psd-score { right: 10%; }
+
+        #claw-mechanism {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 250px;
+            height: 100%;
+            z-index: 20;
+            transition: transform 2s ease-in-out;
+        }
+        #claw {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            transition: bottom 1.5s ease-in-out;
+        }
+                
+        #transfer-panel {
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-800 flex flex-col items-center justify-center h-screen p-4">
+    
+    <div class="game-container">
+        <div class="header-panel">
+            <a href="https://jamildo.com" target="_blank">
+                <img src="https://jamildo.com/media/uploads/logojamildo.png" alt="Logo Jamildo" class="h-6 mx-auto" style="filter: brightness(0) invert(1);" onerror="this.onerror=null; this.src='https://placehold.co/150x30/ffffff/f83d03?text=Jamildo';">
+            </a>
+        </div>
+        <div class="game-area">
+             <div id="mayor-piles">
+                <div class="mayor-pile psb"></div>
+                <div class="mayor-pile psd"></div>
+            </div>
+
+            <img id="joao-campos-img" src="https://jamildo.com/media/uploads/2024/12/joao-campos-5.jpg" class="player-avatar" alt="Foto de João Campos" onerror="this.onerror=null; this.src='https://placehold.co/80x80/ef4444/ffffff?text=JC';">
+            <img id="raquel-lyra-img" src="https://jamildo.com/media/uploads/2024/09/raquel-lyra-2.jpg" class="player-avatar" alt="Foto de Raquel Lyra" onerror="this.onerror=null; this.src='https://placehold.co/80x80/3b82f6/ffffff?text=RL';">
+                        
+            <div id="psb-score" class="score-display">PSB: <span id="psb-count">23</span></div>
+            <div id="psd-score" class="score-display">PSD: <span id="psd-count">70</span></div>
+                        
+            <div id="claw-mechanism">
+                <svg width="100%" height="100%" viewBox="0 0 250 500" preserveAspectRatio="none">
+                    <line x1="125" y1="0" x2="125" y2="300" stroke="var(--machine-frame)" stroke-width="15" />
+                    <circle cx="125" cy="300" r="20" fill="var(--machine-frame)" />
+                </svg>
+                <div id="claw">
+                    <svg viewBox="0 0 100 100"><path d="M 20 40 L 40 60 L 40 90 M 80 40 L 60 60 L 60 90 M 50 20 V 60" stroke="#f83d03" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+            </div>
+                        
+            <div class="glass-reflection"></div>
+        </div>
+    </div>
+        
+    <div class="text-center mt-4 w-full max-w-2xl">
+         <button id="action-button" class="bg-[var(--laranja-jamildo)] text-white font-bold py-3 px-6 rounded-full shadow-lg text-lg transform hover:scale-105 transition-transform">
+            Ver o avanço de João Campos 🎣
+        </button>
+        <button id="restart-button" class="hidden bg-gray-500 text-white font-bold py-3 px-6 rounded-full shadow-lg text-lg transform hover:scale-105 transition-transform">
+            Reiniciar Animação 🔄
+        </button>
+
+        <div id="transfer-panel" class="mt-4 bg-white p-4 rounded-lg shadow-xl opacity-0 transform translate-y-5 pointer-events-none">
+            <h3 class="font-bold text-xl text-[var(--azul-marinho-jamildo)] mb-2">Painel de Transferências: PSD ➔ PSB</h3>
+            <div id="transfer-content" class="text-sm text-gray-700"></div>
+        </div>
+    </div>
+
+    <script>
+        const actionBtn = document.getElementById('action-button');
+        const restartBtn = document.getElementById('restart-button');
+        const transferPanel = document.getElementById('transfer-panel');
+        const transferContent = document.getElementById('transfer-content');
+        const psbCountEl = document.getElementById('psb-count');
+        const psdCountEl = document.getElementById('psd-count');
+        const pilesContainer = document.getElementById('mayor-piles');
+        const clawMechanism = document.getElementById('claw-mechanism');
+        const claw = document.getElementById('claw');
+
+        function createToken(side, i, total, text = 'Prefeito', id = null) {
+            const token = document.createElement('div');
+            token.className = `mayor-token bg-${side}`;
+            token.textContent = text;
+            if (id) token.id = id;
+            const pile = pilesContainer.querySelector(`.mayor-pile.${side}`);
+            pile.appendChild(token);
+                        
+            token.style.left = `${Math.random() * 60 + 10}%`;
+            token.style.bottom = `${5 + (i % Math.floor(total / 3)) * 10}%`;
+            token.style.transform = `rotate(${Math.random() * 60 - 30}deg)`;
+            return token;
+        }
+
+        function setupInitialState() {
+            pilesContainer.querySelector('.mayor-pile.psb').innerHTML = '';
+            pilesContainer.querySelector('.mayor-pile.psd').innerHTML = '';
+                        
+            psdCountEl.textContent = 70;
+            psbCountEl.textContent = 23;
+            psdCountEl.parentElement.classList.remove('animate-pulse', 'scale-110');
+            psbCountEl.parentElement.classList.remove('animate-pulse', 'scale-110');
+
+            for(let i = 0; i < 25; i++) createToken('psd', i, 25, 'Prefeito');
+            const xexeuToken = createToken('psd', 25, 26, 'Xexéu', 'xexeu-token');
+            xexeuToken.style.left = '40%';
+            xexeuToken.style.bottom = '25%';
+            xexeuToken.style.fontSize = '8px';
+            xexeuToken.style.fontWeight = '900';
+            
+            for(let i = 0; i < 8; i++) createToken('psb', i, 8, 'Prefeito');
+        }
+
+        function runAnimation() {
+            actionBtn.disabled = true;
+            actionBtn.classList.add('opacity-50');
+
+            const tokenToMove = document.getElementById('xexeu-token');
+            
+            clawMechanism.style.transform = 'translateX(10%)'; // Move para a direita
+            setTimeout(() => {
+                claw.style.bottom = '20%';
+                setTimeout(() => {
+                    tokenToMove.style.zIndex = 30;
+                    claw.appendChild(tokenToMove);
+                    tokenToMove.style.left = '15px';
+                    tokenToMove.style.bottom = '-65px';
+                    tokenToMove.style.transform = 'rotate(0deg)';
+                    
+                    setTimeout(() => {
+                        claw.style.bottom = '100%';
+                        setTimeout(() => {
+                            clawMechanism.style.transform = 'translateX(-110%)'; // Move para a esquerda
+                            setTimeout(() => {
+                                claw.style.bottom = '30%';
+                                setTimeout(() => {
+                                    claw.removeChild(tokenToMove);
+                                    pilesContainer.querySelector('.mayor-pile.psb').appendChild(tokenToMove);
+                                    
+                                    // NÃO MUDA DE COR, APENAS DE LADO
+                                    // tokenToMove.classList.remove('bg-psd');
+                                    // tokenToMove.classList.add('bg-psb');
+                                    
+                                    psbCountEl.innerHTML = '23 <span class="text-yellow-300 font-bold text-lg">?</span>';
+                                    psdCountEl.innerHTML = '70 <span class="text-yellow-300 font-bold text-lg">?</span>';
+                                    psbCountEl.parentElement.classList.add('animate-pulse', 'scale-110');
+                                    psdCountEl.parentElement.classList.add('animate-pulse', 'scale-110');
+                                    
+                                    tokenToMove.style.left = `${Math.random() * 60 + 10}%`;
+                                    tokenToMove.style.bottom = `15%`;
+                                    tokenToMove.style.transform = `rotate(${Math.random() * 60 - 30}deg)`;
+
+                                    setTimeout(() => {
+                                        claw.style.bottom = '100%';
+                                        clawMechanism.style.transition = 'none';
+                                        clawMechanism.style.transform = 'translateX(-50%)';
+                                        void clawMechanism.offsetWidth; 
+                                        clawMechanism.style.transition = 'transform 2s ease-in-out';
+                                        showResults();
+                                    }, 1000);
+                                }, 1500);
+                            }, 2000);
+                        }, 1500);
+                    }, 500);
+                }, 1500);
+            }, 2000);
+        }
+                
+        function showResults() {
+            transferContent.innerHTML = `<p>O prefeito de Xexéu, <strong>Thiago de Miel (PSD)</strong>, anunciou apoio a <strong>João Campos (PSB)</strong> para 2026.</p><p class="mt-2 text-xs text-gray-500">Apesar do gesto, o prefeito <strong class="text-red-600">ainda não anunciou a saída do PSD</strong>, criando uma incerteza no placar de apoios e marcando a primeira dissidência pública no partido da governadora.</p>`;
+            transferPanel.classList.remove('opacity-0', 'translate-y-5', 'pointer-events-none');
+            actionBtn.classList.add('hidden');
+            restartBtn.classList.remove('hidden');
+        }
+
+        function restartAnimation() {
+            restartBtn.classList.add('hidden');
+            actionBtn.classList.remove('hidden', 'opacity-50');
+            actionBtn.disabled = false;
+            transferPanel.classList.add('opacity-0', 'translate-y-5', 'pointer-events-none');
+            // Reset scores to text, not innerHTML with span
+            psbCountEl.textContent = 23;
+            psdCountEl.textContent = 70;
+            setupInitialState();
+            actionBtn.addEventListener('click', runAnimation, { once: true });
+        }
+        
+        actionBtn.addEventListener('click', runAnimation, { once: true });
+        restartBtn.addEventListener('click', restartAnimation);
+                
+        window.addEventListener('load', setupInitialState);
+    </script>
+</body>
+</html>
+
